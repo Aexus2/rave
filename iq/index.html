@@ -44,7 +44,7 @@ svg{display:block;width:100%}[hidden]{display:none!important}
 .matris i{background:#fff;padding:9%;aspect-ratio:1;font-style:normal}
 .matris .bos,.dizi .bos{background:var(--mavi);color:#fff}
 .matris .bos{display:grid;place-items:center;font:900 clamp(34px,7vw,72px)/1 Archivo;padding:0}
-@media(max-width:720px){.kapak .ic{grid-template-columns:1fr;gap:30px;padding-block:32px}.kapak .matris{max-width:300px}#form{grid-template-columns:1fr}}
+@media(max-width:720px){.kapak .ic{grid-template-columns:1fr;gap:30px;padding-block:32px}.kapak .ic{min-height:0}#ornek{display:none}#form{grid-template-columns:1fr}}
 </style>
 <section class="kapak"><div class="ic">
 <div><div id="meydan" hidden></div>
@@ -145,7 +145,8 @@ const $ = i => document.getElementById(i), SURE = 20 * 60;
 const YEREL = /^(localhost|127\.)/.test(location.hostname);
 const SITE = YEREL ? 'https://aexus2.github.io/rave/iq/' : location.origin + location.pathname.replace(/[^/]*$/, '');
 // Sıralama Cloudflare sunucusunda durur (worker.js). GitHub Pages'te sunucu yoktur, test sıralamasız çalışır.
-const API = location.hostname.endsWith('.github.io') ? '' : '/api/';
+const SUNUCU = '';   // Cloudflare adresi, ör. https://iq-testi.ADIN.workers.dev (GitHub Pages sıralamayı buradan alır)
+const API = !location.hostname.endsWith('.github.io') ? '/api/' : SUNUCU && SUNUCU + '/api/';
 let d = null, sorular = [], saat = 0, dosya = null, liste = [];   // d: {ad, id, tohum, basla, cevap[], i, bitis, yer}
 
 async function api(yol, govde) {
@@ -277,7 +278,7 @@ if (eski?.cevap?.length === 20 && !(m && eski.bitis)) {
   if (d.bitis) sonuc(); else if (kalan() > 0) teste(); else bitir();
 }
 if (API) siralama();
-else { document.querySelector('.siralama').hidden = $('sg').hidden = $('sn').hidden = $('anasayfa').hidden = true; $('adnot').textContent = 'Adın sonuç görselinde görünür.'; }
+else { $('sbilgi').textContent = 'Sıralama yakında açılıyor. İlk 10 burada görünecek.'; $('sg').hidden = $('sn').hidden = $('anasayfa').hidden = true; $('adnot').textContent = 'Adın sonuç görselinde görünür.'; }
 }
 </script>
 </body></html>
