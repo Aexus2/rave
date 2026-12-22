@@ -1,16 +1,14 @@
-// @ts-nocheck
 // IQ testi sıralama API'si. Puanı tarayıcı değil burası hesaplar.
-import { bindings } from "./bindings.server";
-import { sorulariUret, iqHesapla } from "./sorular.js";
+import "./sorular.js";
+const { sorulariUret, iqHesapla } = globalThis.IQ;
 
 const SURE = 20 * 60, PAY = 60; // sn; PAY ağ gecikmesi için
 const AD = /^[A-Za-z0-9_]{1,15}$/;
 const H = {
-  "access-control-allow-origin": "https://aexus2.github.io",
+  "access-control-allow-origin": "*",
   "access-control-allow-methods": "GET, POST, OPTIONS",
   "access-control-allow-headers": "content-type",
   "cache-control": "no-store",
-  vary: "origin",
 };
 const yanit = (o, status = 200) => Response.json(o, { status, headers: H });
 const hata = (m, s = 400) => yanit({ hata: m }, s);
@@ -22,11 +20,21 @@ async function siraBul(db, s) {
 }
 const toplam = async (db) => (await db.prepare("SELECT COUNT(*) n FROM skor").first()).n;
 
-export async function iqApi(request, url) {
+let hazir;   // tablolar ilk istekte bir kez kurulur
+const kur = (db) => (hazir ??= db.batch([
+  "CREATE TABLE IF NOT EXISTS deneme (id TEXT PRIMARY KEY, ad TEXT NOT NULL, tohum INTEGER NOT NULL, basla INTEGER NOT NULL, bitis INTEGER, ip TEXT NOT NULL)",
+  "CREATE INDEX IF NOT EXISTS deneme_ip ON deneme (ip, basla)",
+  "CREATE TABLE IF NOT EXISTS skor (anahtar TEXT PRIMARY KEY, ad TEXT NOT NULL, iq INTEGER NOT NULL, sn INTEGER NOT NULL, tarih INTEGER NOT NULL, deneme TEXT NOT NULL)",
+  "CREATE INDEX IF NOT EXISTS skor_sira ON skor (iq DESC, sn, tarih)",
+  "CREATE INDEX IF NOT EXISTS skor_deneme ON skor (deneme)",
+].map((q) => db.prepare(q))).catch((e) => { hazir = null; throw e; }));
+
+async function iqApi(request, url, db) {
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: H });
-  const db = bindings().DB, yol = request.method + " " + url.pathname, simdi = Date.now();
+  const yol = request.method + " " + url.pathname, simdi = Date.now();
   if (!db) return hata("Veritabanı yok", 503);
   try {
+    await kur(db);
     if (yol === "GET /api/siralama") {
       const ad = url.searchParams.get("ad") || "";
       const { results } = await db.prepare("SELECT ad, iq, sn FROM skor ORDER BY iq DESC, sn ASC, tarih ASC LIMIT 100").all();
@@ -79,3 +87,10 @@ export async function iqApi(request, url) {
     return hata("Sunucu hatası", 500);
   }
 }
+
+export default {
+  fetch(request, env) {
+    const url = new URL(request.url);
+    return url.pathname.startsWith("/api/") ? iqApi(request, url, env.DB) : new Response("Sayfa bulunamadı", { status: 404 });
+  },
+};

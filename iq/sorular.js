@@ -216,7 +216,7 @@ function kartCiz(cv, iq, ad) {
   cv.width = 1200; cv.height = 630;
   const c = cv.getContext('2d'), f = (w, s) => `${w} expanded ${s}px Archivo, sans-serif`;
   c.fillStyle = MID; c.fillRect(0, 0, 1200, 630);
-  const X = v => 600 + (v - 100) / 50 * 600, Y = v => 548 - 330 * Math.exp(-(((v - 100) / 15) ** 2) / 2);
+  const X = v => 600 + (v - 100) / 50 * 600, Y = v => 548 - 262 * Math.exp(-(((v - 100) / 15) ** 2) / 2);
   const alan = (a, b) => { c.beginPath(); c.moveTo(X(a), 548); for (let v = a; v <= b; v += .25) c.lineTo(X(v), Y(v)); c.lineTo(X(b), 548); c.fill(); };
   c.fillStyle = '#ff8366'; alan(50, 150);
   c.fillStyle = INK; alan(50, iq); c.fillRect(0, 548, 1200, 82);
@@ -230,3 +230,5 @@ function kartCiz(cv, iq, ad) {
   c.textAlign = 'left'; c.fillStyle = PAPER; c.font = f(700, 30); c.fillText(`Nüfusun tahminen %${yuzdelik(iq)} kadarından yüksek`, 56, 600);
   c.textAlign = 'right'; c.fillText('Sen kaç alırsın?', 1144, 600);
 }
+
+globalThis.IQ = { sorulariUret, iqHesapla };   // worker.js buradan alır
