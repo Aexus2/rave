@@ -1,0 +1,1 @@
+{"name":"vampir-koylu","private":true,"type":"module","scripts":{"dev":"vite client --port 5182","build":"vite build client --outDir ../dist --emptyOutDir","server":"wrangler dev --port 8787"},"dependencies":{"three":"^0.188.0"},"devDependencies":{"@gltf-transform/cli":"^4.5.1","esbuild":"^0.28.2","playwright-core":"^1.66.1","vite":"^8.4.5","wrangler":"^4.176.2","ws":"^8.23.4"}}

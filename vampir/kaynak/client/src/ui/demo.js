@@ -1,0 +1,23 @@
+// Tek sayfalık sahte sunucu: arayüzü ağ olmadan her fazda gösterir.
+// ui-demo.html?phase=vote&role=vampir&n=12&dead=1&host=0
+import { startApp } from './app.js';
+const q = new URLSearchParams(location.search), n = +(q.get('n') || 12), role = q.get('role') || 'koylu';
+const NAMES = ['Ahmet', 'Şükriye Gülçin Ö', 'Iğdırlı İsmail', 'Abdülhamit Çağrı', 'Ayşe', 'Mehmet Ağa Oğlu', 'Bot Dursun', 'Bot Fadime', 'Ömer Seyfettin Y', 'Zühtü', 'Kübra Nur Şahin', 'WWWWWWWWWWWWWWWW'];
+const ROLES = ['', 'vampir', 'koylu', 'doktor', 'kahin', 'vampir', 'koylu', 'deli', 'koylu', 'vampir', 'koylu', 'koylu']; ROLES[0] = role;
+const subs = {}, emit = (e, d) => (subs[e] || []).forEach((f) => f(d));
+const D = { reveal: 8, night: 30, dawn: 8, day: 90, vote: 25, verdict: 8 }, NEXT = { lobby: 'reveal', reveal: 'night', night: 'dawn', dawn: 'day', day: 'vote', vote: 'verdict', verdict: 'end', end: 'lobby' };
+let ph = q.get('phase') || 'lobby', ends = 0, votes = {}, acted = q.get('acted'), day = 90, deli = true, skips = 1, seen = [], joined = false;
+const ps = Array.from({ length: n }, (_, i) => ({ id: 'p' + String(i).padStart(2, '0'), name: NAMES[i], avatar: i % 8, seat: i, bot: i === 6 || i === 7, alive: true, conn: i !== 9, mic: i % 3 !== 1, role: null }));
+const dead = () => (ph === 'lobby' || ph === 'reveal' ? [] : q.get('dead') ? [0, 4] : ['verdict', 'end'].includes(ph) ? [4, 5] : [4]);
+function snap() {
+  const dd = dead(), all = ph === 'end', r = (i) => (ph === 'lobby' ? null : i === 0 || all || dd.includes(i) || (role === 'vampir' && ROLES[i] === 'vampir') ? ROLES[i] : null), w = q.get('winner') || 'koy';
+  const last = ph === 'dawn' && !q.get('safe') ? { kind: 'night', victim: 'p04', role: 'kahin' } : ph === 'verdict' && !q.get('safe') ? { kind: 'vote', victim: 'p05', role: 'vampir' } : ph === 'dawn' || ph === 'verdict' ? { kind: 'night', victim: null, role: null } : null;
+  return { room: 'KVSZ', phase: ph, round: 2, endsAt: ends || null, now: Date.now(), hostId: q.get('host') === '0' ? 'p01' : 'p00', settings: { daySec: day, deli }, players: ps.map((p, i) => ({ ...p, alive: !dd.includes(i), role: r(i) })),
+    me: { id: 'p00', role: r(0), alive: !dd.includes(0), acted: ph === 'night' ? acted : null, lastProtected: role === 'doktor' ? 'p02' : null, seen }, votes: ph === 'vote' || ph === 'verdict' ? votes : {}, vampVotes: ph === 'night' && role === 'vampir' && !dd.includes(0) ? { ...votes } : null, skips: { count: skips, need: 5 }, last, voice: { speakTo: [] }, winner: all ? w : null, winners: all ? ps.filter((_, i) => (w === 'deli' ? ROLES[i] === 'deli' : (ROLES[i] === 'vampir') === (w === 'vampir'))).map((p) => p.id) : [] };
+}
+function go(p) { ph = p; acted = p === q.get('phase') ? acted : null; votes = p === 'vote' || p === 'verdict' ? { p01: 'p05', p02: 'p05', p03: 'p05', p06: 'skip', p08: 'p01', p10: 'p05' } : p === 'night' ? { p05: 'p03' } : {}; ends = D[p] ? Date.now() + D[p] * 1000 : 0; emit('state', snap()); }
+const net = { offset: 0, status: 'idle', on: (e, f) => (subs[e] ||= []).push(f), now: () => Date.now(), setProfile() {}, close() {}, leave() { joined = false; },
+  join(_, p) { ps[0].name = p.name; ps[0].avatar = p.avatar; net.status = 'open'; joined = true; setTimeout(() => { emit('welcome', { id: 'p00', token: 'x', room: 'KVSZ', iceServers: [] }); go(ph); if (q.get('chat')) for (const [i, t] of [[1, 'Ben dün gece bir ses duydum, vallahi Zühtü çok sessiz duruyor'], [6, 'Kapımı kilitledim, sarımsağı astım.'], [2, 'Iğdırlı İsmail masum, şahidim var']]) emit('chat', { from: ps[i].id, name: ps[i].name, text: t, chan: 'all' }); }, 100); },
+  send(m) { if (m.t === 'start' || m.t === 'restart') go(NEXT[ph]); if (m.t === 'settings') { day = m.daySec ?? day; deli = m.deli ?? deli; } if (m.t === 'avatar') ps[0].avatar = m.avatar; if (m.t === 'mic') ps[0].mic = m.on; if (m.t === 'vote') votes.p00 = m.target; if (m.t === 'skip') skips++; if (m.t === 'act') { acted = m.target; if (role === 'kahin') { seen = [{ id: acted, vampir: acted === 'p05' }]; emit('seer', seen[0]); } else if (role === 'vampir') votes.p00 = m.target; } if (m.t === 'chat') emit('chat', { from: 'p00', name: ps[0].name, text: m.text, chan: 'all' }); if (m.t === 'emote') emit('emote', { from: 'p00', e: m.e }); if (m.t === 'kick') ps.splice(ps.findIndex((p) => p.id === m.id), 1); if (joined) setTimeout(() => emit('state', snap())); return true; } };
+setInterval(() => { if (joined && ends && Date.now() > ends && !q.get('hold')) go(NEXT[ph]); }, 300);
+import('../main.js').then(({ loadWorld }) => startApp({ net, createRoom: async () => 'KVSZ', loadWorld })).then((a) => { window.__vk = a; window.__demo = { go, emit, ps, net }; });
