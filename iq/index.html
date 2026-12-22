@@ -200,11 +200,20 @@ function hazirla(k) {   // k: tweetin d.tweet içindeki yeri
   const e = document.createElement('div'); e.className = 'sakla'; $('sahne').append(e);
   const o = { e, hal: 'bekle' }; kutu.set(k, o);
   const bitti = h => { if (o.hal !== 'bekle') return; o.hal = h; if (d.dizi[d.i] === k && !$('test').hidden) ciz(); };
+  o.bitti = bitti;
   xHazir.then(w => {
     setTimeout(bitti, 12000, 'yok');
     return w.createTweet(d.tweet[k], e, { conversation: 'none', dnt: true, lang: 'tr', align: 'center' }).then(x => bitti(x ? 'tamam' : 'yok'));
   }).catch(() => bitti('engel'));
 }
+// X, silinmiş tweeti bildirmez; kutu küçücük bir "Bulunamadı" yazısıyla kalır. Boyundan anlaşılır.
+addEventListener('message', e => {
+  if (e.origin !== 'https://platform.twitter.com' || !d?.tweet) return;
+  let v = e.data; try { if (typeof v === 'string') v = JSON.parse(v); } catch { return; }
+  const p = v?.['twttr.embed']; if (p?.method !== 'twttr.private.resize') return;
+  const { height, data } = p.params?.[0] || {}, o = kutu.get(d.tweet.indexOf(data?.tweet_id));
+  if (o) { o.boy = height; if (height < 110) setTimeout(() => { if (o.boy < 110) o.bitti('yok'); }, 1500); }
+});
 function ciz() {
   const k = d.dizi[d.i]; hazirla(k); const o = kutu.get(k);
   if (o.hal === 'yok') {   // silinmiş ya da açılmayan tweetin yerine yedek gelir
