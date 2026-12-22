@@ -2,7 +2,7 @@
 <html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>IQ testi</title>
-<meta name="claude:search" content="Türkçe online IQ testi. 20 soruyu 20 dakikada çözersin: şekil örüntüleri, sayı dizileri, döndürme ve mantık. Sonunda tahmini IQ puanını ve X'te paylaşılacak sonuç görselini gösterir. Mercan rengi zemin üzerinde siyah geometrik şekiller.">
+<meta name="claude:search" content="Türkçe online IQ testi. 20 soruyu 20 dakikada çözersin: 2026 Türkiye gündeminden mizahi mantık ve hesap soruları ile şekil örüntüleri. Sonunda tahmini IQ puanını ve X'te paylaşılacak sonuç görselini gösterir. Mercan rengi zemin üzerinde siyah geometrik şekiller.">
 <meta name="description" content="20 soru, 20 dakika. Ücretsiz. Puanını gör, sıralamaya gir, X'te paylaş.">
 <meta property="og:title" content="IQ testi: sen kaç alırsın?">
 <meta property="og:description" content="20 soru, 20 dakika. Çöz, sıralamaya gir.">
@@ -49,7 +49,7 @@ svg{display:block;width:100%}[hidden]{display:none!important}
 <section class="kapak"><div class="ic">
 <div><div id="meydan" hidden></div>
 <h1>IQ puanın kaç?</h1>
-<p>20 soru, 20 dakika, ücretsiz. Bitince puanını görür<span id="sg">, sıralamaya girer</span>, görseliyle X'te paylaşırsın.</p>
+<p>2026'nın goygoyundan 20 soru, 20 dakika. Bitince puanını görür<span id="sg">, sıralamaya girer</span>, görseliyle X'te paylaşırsın.</p>
 <form id="form" novalidate><label for="ad">X kullanıcı adın</label>
 <div class="alan"><span aria-hidden="true">@</span><input id="ad" maxlength="60" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="adnot"></div>
 <button class="ana" id="basla">Teste başla</button>
@@ -72,16 +72,15 @@ svg{display:block;width:100%}[hidden]{display:none!important}
 <style>
 .turler{padding-block:56px}
 .turler h2{font-size:32px;margin-bottom:28px}
-.turler ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px}
+.turler ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
 .turler li b{display:block;font-size:20px;border-top:6px solid var(--ink);padding-top:12px}
 .not{background:var(--acik)}.not p{margin:0;padding-block:26px;max-width:70ch}
-@media(max-width:720px){.turler ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){.turler ul{grid-template-columns:1fr}}
 </style>
-<section class="turler ic"><h2>Dört ayrı beceriye bakar</h2><ul>
-<li><b>Örüntü</b>8 soru. Şekillerin kuralını bulup boşluğu doldurursun.</li>
-<li><b>Sayılar</b>5 soru. Dizinin devamını getirirsin.</li>
-<li><b>Mantık</b>4 soru. Verilen bilgilerden sonuca varırsın.</li>
-<li><b>Döndürme</b>3 soru. Parçayı zihninde çevirirsin.</li>
+<section class="turler ic"><h2>Sorular 2026 timeline'ından</h2><ul>
+<li><b>Mantık</b>8 soru. Son baklavayı kim yedi, dayının videosu yapay zekâ mı?</li>
+<li><b>Hesap</b>7 soru. Aslan ihbarı, taklacı güvercin, cüzdanını unutan arkadaş.</li>
+<li><b>Şekiller</b>5 soru. Kuralı bulup boşluğu doldurursun.</li>
 </ul></section>
 <section class="not"><div class="ic"><p>Puan, eğlence amaçlı bir tahmindir. Resmî IQ sonucu yalnızca bir psikoloğun uyguladığı testle alınır. Sorular her denemede değişir, cevapların kaydedilmez. <span id="sn">Sıralamada en iyi puanın kalır, kullanıcı adları doğrulanmaz.</span></p></div></section>
 </main>
@@ -131,7 +130,7 @@ svg{display:block;width:100%}[hidden]{display:none!important}
 <section class="sonuc"><div class="ic"><h1 id="baslik" tabindex="-1"></h1>
 <img id="kart" alt="">
 <p id="yer" role="status"></p>
-<div class="paylas"><a class="dugme ana" id="tweet" target="_blank" rel="noopener">X'te paylaş</a><button id="gorsel">Görseli paylaş</button></div>
+<div class="paylas"><button class="ana" id="tweet">Görselle X'te paylaş</button><button id="gorsel">Görseli indir</button></div>
 <p id="ipucu" role="status"></p></div></section>
 <section class="dokum ic"><h2 id="ozet"></h2><div id="satirlar"></div>
 <p>Bu puan eğlence amaçlı bir tahmindir, resmî bir IQ ölçümü değildir.</p>
@@ -147,7 +146,7 @@ const SITE = YEREL ? 'https://aexus2.github.io/rave/iq/' : location.origin + loc
 // Sıralama Cloudflare sunucusunda durur (worker.js). GitHub Pages'te sunucu yoktur, test sıralamasız çalışır.
 const SUNUCU = '';   // Cloudflare adresi, ör. https://iq-testi.ADIN.workers.dev (GitHub Pages sıralamayı buradan alır)
 const API = !location.hostname.endsWith('.github.io') ? '/api/' : SUNUCU && SUNUCU + '/api/';
-let d = null, sorular = [], saat = 0, dosya = null, liste = [];   // d: {ad, id, tohum, basla, cevap[], i, bitis, yer}
+let d = null, sorular = [], saat = 0, dosya = null, liste = [], tweetMetni = '', tweetAdres = '';   // d: {ad, id, tohum, basla, cevap[], i, bitis, yer}
 
 async function api(yol, govde) {
   const r = await fetch(API + yol, { signal: AbortSignal.timeout(9000), ...(govde && { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(govde) }) });
@@ -168,8 +167,8 @@ async function siralama() {
 }
 const listeCiz = (n, ben) => $('liste').innerHTML = liste.slice(0, n).map((k, i) => `<li${k.ad === ben ? ' class="ben"' : ''}><span>${i + 1}</span><span>@${kac(k.ad)}</span><small>${dk(k.sn)}</small><strong>${+k.iq}</strong></li>`).join('');
 
-const kaydet = () => { try { localStorage.setItem('iq-testi', JSON.stringify(d)); } catch {} };
-const oku = () => { try { return JSON.parse(localStorage.getItem('iq-testi')); } catch { return null; } };
+const kaydet = () => { try { localStorage.setItem('iq-testi-2', JSON.stringify(d)); } catch {} };
+const oku = () => { try { return JSON.parse(localStorage.getItem('iq-testi-2')); } catch { return null; } };
 const goster = id => { for (const m of ['giris', 'test', 'sonuc']) $(m).hidden = m !== id; scrollTo(0, 0); };
 const kalan = () => SURE - Math.floor((Date.now() - d.basla) / 1000);
 
@@ -210,18 +209,19 @@ async function sonuc() {
   goster('sonuc');
   $('baslik').textContent = `Tahmini IQ puanın ${iq}`;
   $('ozet').textContent = `20 soruda ${dogru} doğru, süre ${dk(sn)}`;
-  $('satirlar').innerHTML = ['Örüntü', 'Sayılar', 'Mantık', 'Döndürme'].map(t => {
+  $('satirlar').innerHTML = ['Mantık', 'Hesap', 'Şekiller'].map(t => {
     const l = sorular.map((s, i) => [s, d.cevap[i]]).filter(([s]) => s.tur === t), n = l.filter(([s, c]) => s.dogru === c).length;
     return `<div class="sat"><span>${t}</span><div><i style="width:${n / l.length * 100}%"></i></div><span>${n} / ${l.length}</span></div>`;
   }).join('');
-  $('tweet').href = 'https://x.com/intent/post?' + new URLSearchParams({ text: `IQ testinde ${iq} aldım. Sen kaç alırsın?`, url: adres });
+  tweetMetni = `IQ testinde ${iq} aldım. Sen kaç alırsın?`; tweetAdres = adres;
   $('ipucu').textContent = '';
+  dosya = null;
   try { await Promise.all(['900 210px', '700 38px'].map(f => document.fonts.load(f.replace(' ', ' expanded ') + ' Archivo', 'IQ ğışİ 0'))); } catch {}
   const cv = document.createElement('canvas'); kartCiz(cv, iq, d.ad);
   $('kart').src = cv.toDataURL('image/png'); $('kart').alt = `IQ testi sonucum: ${iq}`;
   cv.toBlob(b => {
     dosya = new File([b], `iq-${iq}.png`, { type: 'image/png' });
-    $('gorsel').textContent = paylasilir() ? 'Görseli paylaş' : 'Görseli indir';
+    $('ipucu').textContent = ipucu();
   });
   $('baslik').focus({ preventScroll: true });
   yerYaz();
@@ -236,13 +236,25 @@ async function yerYaz() {
   $('yer').textContent = !API ? '' : !d.id ? 'Sunucuya ulaşılamadığı için bu puan sıralamaya girmedi.' : y.silindi ? 'Sıralamadan silindin.' : `@${d.ad}, ${y.toplam} kişi içinde ${y.sira}. sıradasın.` + (y.benim ? '' : ` En iyi puanın ${y.enIyi} geçerli.`);
   $('sil').hidden = !y?.benim || y.silindi;
 }
-const paylasilir = () => matchMedia('(pointer:coarse)').matches && !!navigator.canShare?.({ files: [dosya] });
-async function gorselVer() {
-  if (!dosya) return;
+// X, web sitelerinin tweete doğrudan görsel eklemesine izin vermez. Telefonda paylaşım menüsü görseli
+// X uygulamasına verir, bilgisayarda görsel panoya kopyalanır. İkisi de olmazsa linkin kartı görseli gösterir.
+const paylasilir = () => matchMedia('(pointer:coarse)').matches && !!dosya && !!navigator.canShare?.({ files: [dosya] });
+const kopyalanir = () => !matchMedia('(pointer:coarse)').matches && !!window.ClipboardItem && !!navigator.clipboard?.write;
+const yapistir = /Mac/.test(navigator.platform) ? 'Cmd+V' : 'Ctrl+V';
+const ipucu = () => paylasilir() ? "Açılan listeden X'i seç, görsel tweete eklenmiş gelir." : kopyalanir() ? `Görsel kopyalanır ve tweet açılır. Tweette ${yapistir} yap, görsel eklensin.` : 'Tweetteki link, puanını görselli kart olarak gösterir.';
+async function tweetle() {
   if (paylasilir()) {
-    try { await navigator.share({ files: [dosya], text: `IQ testinde ${dosya.name.match(/\d+/)[0]} aldım. Sen kaç alırsın? ${SITE}` }); return; }
+    try { return await navigator.share({ files: [dosya], text: `${tweetMetni} ${tweetAdres}` }); }
     catch (e) { if (e.name === 'AbortError') return; }
+  } else if (dosya && kopyalanir()) {
+    try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': dosya })]); $('ipucu').textContent = `Görsel kopyalandı. Tweette ${yapistir} yap.`; }
+    catch { $('ipucu').textContent = 'Görsel kopyalanamadı. "Görseli indir" ile kaydedip tweete ekleyebilirsin.'; }
   }
+  const u = 'https://x.com/intent/post?' + new URLSearchParams({ text: tweetMetni, url: tweetAdres });
+  if (!window.open(u, '_blank')) location.href = u;
+}
+function gorselVer() {
+  if (!dosya) return;
   const a = document.createElement('a'); a.href = URL.createObjectURL(dosya); a.download = dosya.name; a.click();
   $('ipucu').textContent = 'İnmediyse görsele basılı tutup ya da sağ tıklayıp kaydedebilirsin.';
 }
@@ -257,7 +269,7 @@ $('tekrar').onclick = () => dene($('tekrar'), d.ad, m => $('yer').textContent = 
 $('anasayfa').onclick = () => { $('ad').value = d.ad; goster('giris'); siralama(); document.querySelector('.siralama').scrollIntoView(); };
 $('sil').onclick = async () => {
   try { await api('sil', { id: d.id }); d.yer.silindi = true; kaydet(); yerYaz(); } catch { $('yer').textContent = 'Silinemedi, tekrar dene.'; }
-}; $('gorsel').onclick = gorselVer;
+}; $('gorsel').onclick = gorselVer; $('tweet').onclick = tweetle;
 $('geri').onclick = () => git(-1); $('ileri').onclick = () => git(1);
 $('secenek').onclick = e => { const b = e.target.closest('button'); if (b) sec(+b.dataset.j); };
 addEventListener('keydown', e => {

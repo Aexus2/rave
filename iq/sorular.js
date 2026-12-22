@@ -62,7 +62,7 @@ function matris(R, b, hucre, ciz, celdiriciler) {
   if (set.size < 5) throw Error('çeldirici az');
   const secenek = R.karistir([dogru, ...set]);
   return {
-    tur: 'Örüntü', b, metin: 'Soru işaretinin yerine hangisi gelmeli?',
+    tur: 'Şekiller', b, metin: 'Soru işaretinin yerine hangisi gelmeli?',
     sahne: `<div class="matris">${h.slice(0, 8).map(x => `<i>${ciz(x)}</i>`).join('')}<i class="bos">?</i></div>`,
     secenek, dogru: secenek.indexOf(dogru), gorsel: true
   };
@@ -108,27 +108,6 @@ function matrisler(R) {
   return q;
 }
 
-/* ---------- sayı dizileri ---------- */
-function dizi(R, b, terim, celdir) {
-  const dogru = terim.pop(), set = new Set();
-  for (const x of R.karistir([...celdir, dogru + 1, dogru - 1, dogru + 2, dogru - 2, dogru + 3, dogru + 10])) { if (x !== dogru && x > 0) set.add(x); if (set.size === 5) break; }
-  const secenek = [dogru, ...set].sort((x, y) => x - y);
-  return {
-    tur: 'Sayılar', b, metin: 'Dizinin devamı hangi sayı?',
-    sahne: `<div class="dizi">${terim.map(x => `<b>${x}</b>`).join('')}<b class="bos">?</b></div>`,
-    secenek: secenek.map(String), dogru: secenek.indexOf(dogru)
-  };
-}
-function diziler(R) {
-  const q = [];
-  { const a = R.int(3, 15), d = R.sec([4, 6, 7, 8, 9]), t = [0, 1, 2, 3, 4, 5].map(i => a + i * d); q.push(dizi(R, -1.6, t, [t[5] + d, t[5] - d + 1])); }
-  { const k = R.sec([1, 3, -1]); const t = [R.int(3, 6)]; while (t.length < 6) t.push(t.at(-1) * 2 + k); q.push(dizi(R, -.5, t, [t[4] * 2, t[4] * 2 - k, t[4] + t[3]])); }
-  { const a = R.int(2, 9), i0 = R.int(2, 4), art = R.sec([2, 3]); const t = [a]; for (let i = 0; i < 5; i++) t.push(t.at(-1) + i0 + i * art); q.push(dizi(R, -.2, t, [2 * t[4] - t[3], t[5] + art])); }
-  { const a = R.int(3, 9), da = R.sec([3, 4, 5]), c = R.int(30, 40), dc = R.sec([2, 3, 6]); const t = []; for (let i = 0; i < 4; i++) t.push(a + i * da, c - i * dc); q.push(dizi(R, .5, t, [t[6] + da, t[5], t[6] - dc])); }
-  { const k = R.sec([1, 2, -1]); const t = [R.int(2, 4), R.int(5, 7)]; while (t.length < 7) t.push(t.at(-1) + t.at(-2) + k); q.push(dizi(R, 1.3, t, [t[5] + t[4], t[5] + t[4] - k, 2 * t[5] - t[4]])); }
-  return q;
-}
-
 /* ---------- döndürme ---------- */
 const norm = h => { const x0 = Math.min(...h.map(p => p[0])), y0 = Math.min(...h.map(p => p[1])); return h.map(([x, y]) => [x - x0, y - y0]).sort((a, b) => a[0] - b[0] || a[1] - b[1]); };
 const dondur = (h, n) => { for (; n--;) h = h.map(([x, y]) => [-y, x]); return norm(h); };
@@ -156,41 +135,76 @@ function dondurmeler(R) {
     let baska; do baska = parca(R, n); while (yasak.has(anah(baska)) || donusler(ayna(h)).some(x => anah(x) === anah(baska)));
     const liste = R.karistir([dogru, ...donusler(ayna(h)), baska]);
     return {
-      tur: 'Döndürme', b, metin: 'Hangisi bu parçanın döndürülmüş hâli? Ayna görüntüsü sayılmaz.',
+      tur: 'Şekiller', b, metin: 'Hangisi bu parçanın döndürülmüş hâli? Ayna görüntüsü sayılmaz.',
       sahne: `<div class="parca">${cizParca(h)}</div>`, secenek: liste.map(cizParca), dogru: liste.indexOf(dogru), gorsel: true
     };
   });
 }
 
-/* ---------- mantık ---------- */
+/* ---------- gündem soruları ----------
+   2026 Türkiye timeline'ından konular. Cevap için olayı bilmek gerekmez, akıl yürütmek yeter. */
 const KISI = [['Ali', "Ali'den"], ['Ece', "Ece'den"], ['Can', "Can'dan"], ['Umut', "Umut'tan"], ['Derya', "Derya'dan"], ['Selin', "Selin'den"], ['Kerem', "Kerem'den"], ['Burak', "Burak'tan"]];
-const KIYAS = [
-  [-.1, ['Bütün lomalar mavidir.', 'Bazı trinler lomadır.'], 'Bazı trinler mavidir.', ['Bütün trinler mavidir.', 'Hiçbir trin mavi değildir.', 'Bütün maviler lomadır.']],
-  [-.1, ['Bütün pekolar uçar.', 'Hiçbir vermi uçmaz.'], 'Hiçbir vermi peko değildir.', ['Bazı vermiler pekodur.', 'Uçan her şey pekodur.', 'Bütün pekolar vermidir.']],
-  [-.1, ['Bütün dorlar kesindir.', 'Bütün kesinler sarıdır.', 'Mika sarı değildir.'], 'Mika dor değildir.', ['Mika kesindir.', 'Bütün sarılar dordur.', 'Mika dordur.']]
-];
-function mantiklar(R) {
-  const metinSoru = (b, satir, soru, secenek, dogru) => ({ tur: 'Mantık', b, metin: soru, sahne: `<div class="onerme">${satir.map(s => `<p>${s}</p>`).join('')}</div>`, secenek, dogru: secenek.indexOf(dogru) });
+const metinSoru = (tur, b, satir, metin, secenek, dogru) => ({ tur, b, metin, sahne: `<div class="onerme">${satir.map(s => `<p>${s}</p>`).join('')}</div>`, secenek, dogru: secenek.indexOf(dogru) });
+
+function sayiSoru(R, b, satir, metin, dogru, celdir) {
+  const set = new Set();
+  for (const x of [...celdir, ...R.karistir([1, -1, 2, -2, 3, -3, 4, 5, 6]).map(k => dogru + k)]) { if (x !== dogru && x > 0 && Number.isInteger(x)) set.add(x); if (set.size === 5) break; }
+  return metinSoru('Hesap', b, satir, metin, [dogru, ...set].sort((x, y) => x - y).map(String), String(dogru));
+}
+
+function hesaplar(R) {
   const q = [];
-  for (const [n, b] of [[4, -1], [5, .3]]) {
-    const k = R.karistir(KISI).slice(0, n);        // k[0] en uzun
-    const satir = R.karistir(k.slice(1).map((_, i) => R.r() < .5 ? `${k[i][0]}, ${k[i + 1][1]} uzun.` : `${k[i + 1][0]}, ${k[i][1]} kısa.`));
-    const [soru, y] = n === 4 ? R.sec([['En kısa kim?', 3], ['En uzun kim?', 0]]) : R.sec([['Tam ortadaki kim?', 2], ['En uzun ikinci kişi kim?', 1], ['En kısa ikinci kişi kim?', 3]]);
-    q.push(metinSoru(b, satir, soru, R.karistir(k.map(x => x[0])), k[y][0]));
+  { const a = R.int(3, 9), d = R.sec([3, 4, 6, 7]);
+    q.push(sayiSoru(R, -2, ['Salonda taklacı güvercin uçuran adam işi büyütüyor.', `Güvercin ilk gün ${a}, ikinci gün ${a + d}, üçüncü gün ${a + 2 * d} takla atıyor. Artış hep aynı.`], 'Altıncı gün kaç takla atar?', a + 5 * d, [a + 4 * d, a + 6 * d, 6 * a])); }
+  { const y = R.int(13, 19);
+    q.push(sayiSoru(R, -.8, ['Yılbaşında herkes “2026, yeni 2016” diye eski fotoğraflarını paylaştı.', `Aynı hesapla 2016 da başka bir yılın yenisi. Selin 2016’da ${y} yaşındaydı.`], 'Selin o yıl kaç yaşındaydı?', y - 10, [y, y + 10, y - 9, y - 8])); }
+  { const a = R.sec([3, 5, 6]), n = R.sec([5, 6]);
+    q.push(sayiSoru(R, -.4, ['Hamamböceği “duktur yok mu duktur” diye bağırıyor.', `Videoyu ilk saatte ${a} kişi paylaşıyor. Sonraki her saat, bir önceki saatin iki katı kişi paylaşıyor.`], `${n}. saatte kaç kişi paylaşır?`, a * 2 ** (n - 1), [a * 2 ** n, a * 2 * n, a * 2 ** (n - 2), a * (2 ** n - 1), a * n])); }
+  { const kal = R.sec([4, 5, 6]), kac = R.sec([2, 3]), k = R.sec([20, 30, 40]), top = kal * (kal + kac) * k;
+    q.push(sayiSoru(R, .1, [`${kal + kac} arkadaş kebapçıda ${top.toLocaleString('tr-TR')} lira hesap ödeyecek, herkese eşit düşüyor.`, `Tam o sırada ${kac} kişi “cüzdanı evde unutmuşum” diyor. Hesabı kalanlar bölüşüyor.`], 'Kalan herkes kaç lira fazladan öder?', kac * k, [top / kal, top / (kal + kac), kal * k, k, (kac + 1) * k])); }
+  { const n = 20, u = R.int(9, 15), p = 3 * u - 2 * (n - u);
+    q.push(sayiSoru(R, .7, ['Bir çift “ok mu nok mu” oynuyor. 20 soru var.', `Cevapları tutarsa 3 puan alıyor, tutmazsa 2 puan kaybedip kavga ediyorlar. Oyun ${p} puanla bitiyor.`], 'Kaç kez kavga ettiler?', n - u, [u, n - u + 1, n - u - 1, n - u + 2, Math.abs(10 - u) + 1])); }
+  { const n = R.sec([4, 5, 6, 7]), m = R.sec([60, 80, 100]);
+    q.push(sayiSoru(R, 1, ['Sarıyer’de aslan ihbarı var. Aslan yok ama arama sürüyor.', `${n} ekip, ${n} ağacın arkasına ${n} dakikada bakıyor. Bütün ekipler aynı hızda.`], `${m} ekip, ${m} ağacın arkasına kaç dakikada bakar?`, n, [m, 1, m / n, m * n, n * 2])); }
+  { let b, son; do { b = R.sec([12, 14, 16, 18, 20, 22, 24, 28]); son = b; for (let i = 0; i < 3; i++) son = son % 2 ? NaN : son / 2 + 4; } while (!Number.isInteger(son) || son === b || b % 2);
+    q.push(sayiSoru(R, 1.4, ['Dolmuşta para arkadan öne uzuyor, kimse kaç kişi olduğunu bilmiyor.', `Her durakta yolcuların yarısı iniyor, sonra 4 kişi biniyor. Üç durak sonra dolmuşta ${son} yolcu var.`], 'Başta kaç yolcu vardı?', b, [son * 8, son * 2, b - 4, b + 4, son * 8 - 12])); }
+  return q;
+}
+
+const KIYAS = [
+  [['Hamamböceğinin bağırdığı bütün videolar yapay zekâ işi.', 'Dayının aile grubuna attığı bazı videolarda hamamböceği bağırıyor.'], 'Dayının attığı bazı videolar yapay zekâ işi.', ['Dayının attığı bütün videolar yapay zekâ işi.', 'Yapay zekâ videolarının hepsini dayın atıyor.', 'Dayın hiç gerçek video atmıyor.']],
+  [['Hiçbir aslan mama için miyavlamaz.', 'Sarıyer’de görülen hayvan mama için miyavladı.'], 'Görülen hayvan aslan değil.', ['Görülen hayvan aslan ama aç.', 'Mama için miyavlayan her hayvan kedidir.', 'Sarıyer’e hiç aslan gelmemiştir.']]
+];
+
+function mantiklar(R) {
+  const q = [], M = (...x) => q.push(metinSoru('Mantık', ...x));
+  { const k = R.sec(KISI)[0];
+    M(-1.3, ['“Beş dakikaya oradayım” yazan herkes hâlâ evdedir.', `${k} gruba “beş dakikaya oradayım” yazdı.`], 'Buna göre hangisi kesin?', R.karistir([`${k} hâlâ evde.`, `${k} yolda ama trafik var.`, `${k} beş dakikaya gelir.`, 'Evde olan herkes bu mesajı yazar.']), `${k} hâlâ evde.`); }
+  for (const [n, b] of [[4, -1], [5, .3]]) {        // k[0] ilk sırada
+    const k = R.karistir(KISI).slice(0, n), fiil = n === 4 ? 'kolonya aldı' : 'gruba yazdı';
+    const satir = R.karistir(k.slice(1).map((_, i) => R.r() < .5 ? `${k[i][0]}, ${k[i + 1][1]} önce ${fiil}.` : `${k[i + 1][0]}, ${k[i][1]} sonra ${fiil}.`));
+    const [soru, y] = n === 4 ? R.sec([['Kolonyayı en son kim aldı?', 3], ['Kolonyayı ilk kim aldı?', 0]]) : R.sec([['Tam ortada yazan kim?', 2], ['İkinci yazan kim?', 1], ['Sondan ikinci yazan kim?', 3]]);
+    M(b, [n === 4 ? 'Bayram ziyaretinde kolonya dolaşıyor.' : 'Aile grubunda “hayırlı cumalar” yarışı var.', ...satir], soru, R.karistir(k.map(x => x[0])), k[y][0]);
   }
-  { const [b, s, d, y] = R.sec(KIYAS); q.push(metinSoru(b, s, 'Buna göre hangisi kesinlikle doğru?', R.karistir([d, ...y]), d)); }
+  { const e = R.karistir(['Muz', 'Limon', 'Kivi']), p = R.karistir(['Çilek', 'Kiraz', 'Elma']);   // e[i] ile p[i] sevgili
+    M(-.3, ['Yapay zekâ meyve dizisinde üç çift var: Muz, Limon ve Kivi; Çilek, Kiraz ve Elma ile sevgili.', `${e[0]}, ne ${p[1]} ne de ${p[2]} ile konuşuyor.`, `${e[1]} ile ${p[2]} geçen bölüm ayrıldı.`], `${e[2]} kiminle sevgili?`, R.karistir(p), p[2]); }
+  { const [s, d, y] = R.sec(KIYAS); M(-.1, s, 'Buna göre hangisi kesin?', R.karistir([d, ...y]), d); }
+  M(.5, ['Evde terliksiz gezersen annen kesin kızar.', 'Annen bugün hiç kızmadı.'], 'Buna göre hangisi kesin?', R.karistir(['Bugün evde terliksiz gezmedin.', 'Annen bugün evde değildi.', 'Terlik giyersen annen hiç kızmaz.', 'Annen kızdıysa sebebi terliktir.']), 'Bugün evde terliksiz gezmedin.');
+  { const [ic, ye, ic2, ye2] = R.sec([['Ayran', 'Lahmacun', 'Kola', 'Pizza'], ['Şalgam', 'Adana', 'Gazoz', 'Tost'], ['Çay', 'Simit', 'Kahve', 'Poğaça']]);
+    const d = `${ic} ve ${ye2}`;
+    M(1.7, ['Dört fişin bir yüzünde müşterinin içtiği, öbür yüzünde yediği yazıyor.', `Görünen yüzler: <b>${ic}</b>, <b>${ic2}</b>, <b>${ye}</b>, <b>${ye2}</b>.`, `Usta iddia ediyor: “${ic} içen herkes ${ye.toLocaleLowerCase('tr-TR').replace('adana', 'Adana')} yer.”`], 'İddiayı sınamak için hangi iki fişi çevirmek şart?', R.karistir([d, `${ic} ve ${ye}`, `${ic2} ve ${ye}`, `${ye} ve ${ye2}`, `${ic} ve ${ic2}`]), d); }
   { const k = R.karistir(KISI).slice(0, 4).map(x => x[0]); let s, c;
     do { s = k.map((_, i) => ({ kim: R.int(0, 3), evet: R.r() < .5, i }));
       c = [0, 1, 2, 3].filter(x => s.filter(y => (y.kim === x) === y.evet).length === 1);
     } while (c.length !== 1 || s.some(y => y.kim === y.i && y.evet) || new Set(s.map(y => y.kim + '' + y.evet)).size < 4);
-    q.push(metinSoru(1.8, s.map(y => `<b>${k[y.i]}:</b> ${y.kim === y.i ? 'Vazoyu ben kırmadım.' : `Vazoyu ${k[y.kim]} ${y.evet ? 'kırdı' : 'kırmadı'}.`}`),
-      'Dört kişiden yalnızca biri doğru söylüyor. Vazoyu kim kırdı?', [...k], k[c[0]])); }
+    M(1.9, ['Buzdolabındaki son baklava yok. Dört şüpheliden yalnızca biri doğru söylüyor.', ...s.map(y => `<b>${k[y.i]}:</b> ${y.kim === y.i ? 'Ben yemedim.' : `${k[y.kim]} ${y.evet ? 'yedi' : 'yemedi'}.`}`)],
+      'Baklavayı kim yedi?', [...k], k[c[0]]); }
   return q;
 }
 
 function sorulariUret(tohum) {
-  const R = rastgele(tohum);
-  return [...matrisler(R), ...diziler(R), ...dondurmeler(R), ...mantiklar(R)].sort((x, y) => x.b - y.b);
+  const R = rastgele(tohum), m = matrisler(R);
+  return [m[0], m[3], m[5], m[7], dondurmeler(R)[1], ...hesaplar(R), ...mantiklar(R)].sort((x, y) => x.b - y.b);
 }
 
 /* ---------- puan ----------
