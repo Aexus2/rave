@@ -1,11 +1,10 @@
 <!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>IQ testi</title>
-<meta name="claude:search" content="Türkçe online IQ testi. 20 soruyu 20 dakikada çözersin: 2026 Türkiye gündeminden mizahi mantık ve hesap soruları ile şekil örüntüleri. Sonunda tahmini IQ puanını ve X'te paylaşılacak sonuç görselini gösterir. Mercan rengi zemin üzerinde siyah geometrik şekiller.">
-<meta name="description" content="20 soru, 20 dakika. Ücretsiz. Puanını gör, sıralamaya gir, X'te paylaş.">
-<meta property="og:title" content="IQ testi: sen kaç alırsın?">
-<meta property="og:description" content="20 soru, 20 dakika. Çöz, sıralamaya gir.">
+<title>IQ testi: komik mi, değil mi?</title>
+<meta name="description" content="20 tweet: komik mi, değil mi? Mizah IQ'nu gör, sıralamaya gir, X'te paylaş.">
+<meta property="og:title" content="Komik mi, değil mi? IQ testi">
+<meta property="og:description" content="20 gerçek tweet. Oyla, puanını gör, sıralamaya gir.">
 <meta property="og:image" content="https://aexus2.github.io/rave/iq/kapak.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9'%3E%3Cpath fill='%23ff5a36' d='M0 0h9v9H0z'/%3E%3Cpath fill='%2317120f' d='M1 1h3v3H1zM5 1h3v3H5zM1 5h3v3H1z'/%3E%3C/svg%3E">
@@ -22,7 +21,8 @@ button,.dugme{font:700 17px/1.2 Archivo,system-ui,sans-serif;color:var(--ink);ba
 button:disabled{opacity:.35;cursor:default}
 [tabindex="-1"]:focus{outline:0}
 :focus-visible{outline:4px solid var(--mavi);outline-offset:3px}
-svg{display:block;width:100%}[hidden]{display:none!important}
+.gizli{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+[hidden]{display:none!important}
 .ic{max-width:1080px;margin:auto;padding-inline:20px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
@@ -40,21 +40,23 @@ svg{display:block;width:100%}[hidden]{display:none!important}
 .alan:focus-within{outline:4px solid var(--mavi);outline-offset:3px}
 .alan input{flex:1;border:0;outline:0;background:none;font:inherit;color:inherit;height:56px;padding:0 10px 0 2px}
 #meydan{background:#fff;padding:12px 16px;font-weight:700;margin:0 0 22px;display:inline-block}
-.matris{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;background:var(--ink);border:3px solid var(--ink)}
-.matris i{background:#fff;padding:9%;aspect-ratio:1;font-style:normal}
-.matris .bos,.dizi .bos{background:var(--mavi);color:#fff}
-.matris .bos{display:grid;place-items:center;font:900 clamp(34px,7vw,72px)/1 Archivo;padding:0}
+#ornek{background:#fff;border:3px solid var(--ink);padding:26px 28px 28px}
+#ornek .kim{display:flex;gap:12px;align-items:center;font-weight:700;line-height:1.25}#ornek .kim i{width:48px;height:48px;background:var(--mavi);border-radius:50%}
+#ornek .kim small{display:block;font-size:15px;font-weight:500}
+#ornek p{font-size:25px;line-height:1.3;font-weight:500;margin:20px 0 26px}
+#ornek .iki{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-weight:800;font-size:20px;text-align:center}
+#ornek .iki span{border:3px solid var(--ink);padding:14px 8px}#ornek .iki span:first-child{background:var(--ink);color:#fff}
 @media(max-width:720px){.kapak .ic{grid-template-columns:1fr;gap:30px;padding-block:32px}.kapak .ic{min-height:0}#ornek{display:none}#form{grid-template-columns:1fr}}
 </style>
 <section class="kapak"><div class="ic">
 <div><div id="meydan" hidden></div>
 <h1>IQ puanın kaç?</h1>
-<p>2026'nın goygoyundan 20 soru, 20 dakika. Bitince puanını görür<span id="sg">, sıralamaya girer</span>, görseliyle X'te paylaşırsın.</p>
+<p>20 gerçek tweet, her birine tek cevap: komik ya da komik değil. Bitince puanını görür, sıralamaya girer, görseliyle X'te paylaşırsın.</p>
 <form id="form" novalidate><label for="ad">X kullanıcı adın</label>
 <div class="alan"><span aria-hidden="true">@</span><input id="ad" maxlength="60" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="adnot"></div>
 <button class="ana" id="basla">Teste başla</button>
 <small id="adnot" role="status">Adın ve puanın herkese açık sıralamada görünür.</small></form></div>
-<div id="ornek"></div>
+<div id="ornek" aria-hidden="true"><div class="kim"><i></i><div>Örnek tweet<small>@ornek</small></div></div><p>Beş dakika kestireyim dedim, uyandığımda telefon güncelleme istiyordu.</p><div class="iki"><span>Komik</span><span>Komik değil</span></div></div>
 </div></section>
 <style>
 .siralama{background:var(--ink);color:#fff}
@@ -77,12 +79,12 @@ svg{display:block;width:100%}[hidden]{display:none!important}
 .not{background:var(--acik)}.not p{margin:0;padding-block:26px;max-width:70ch}
 @media(max-width:720px){.turler ul{grid-template-columns:1fr}}
 </style>
-<section class="turler ic"><h2>Sorular 2026 timeline'ından</h2><ul>
-<li><b>Mantık</b>8 soru. Son baklavayı kim yedi, dayının videosu yapay zekâ mı?</li>
-<li><b>Hesap</b>7 soru. Aslan ihbarı, taklacı güvercin, cüzdanını unutan arkadaş.</li>
-<li><b>Şekiller</b>5 soru. Kuralı bulup boşluğu doldurursun.</li>
+<section class="turler ic"><h2>Puan nasıl çıkıyor?</h2><ul>
+<li><b>Tweeti oku</b>X'te gündem olmuş 20 tweet gelir. Videolu tweet yoktur.</li>
+<li><b>Karar ver</b>Komik ya da komik değil. Toplam 10 dakikan var.</li>
+<li><b>Çoğunluğu tuttur</b>Cevabın çoğunluğunkine uydukça puanın 60'tan 140'a çıkar. Hep aynı cevabı verirsen 100'de kalırsın.</li>
 </ul></section>
-<section class="not"><div class="ic"><p>Puan, eğlence amaçlı bir tahmindir. Resmî IQ sonucu yalnızca bir psikoloğun uyguladığı testle alınır. Sorular her denemede değişir, cevapların kaydedilmez. <span id="sn">Sıralamada en iyi puanın kalır, kullanıcı adları doğrulanmaz.</span></p></div></section>
+<section class="not"><div class="ic"><p>Puan eğlence içindir, gerçek bir IQ ölçümü değildir. Çoğunluğun cevabı başta tweetlerin beğeni sayısından tahmin edilir, oylar geldikçe yerini katılanların cevapları alır. İlk testindeki cevapların isimsiz olarak bu oylara eklenir. Sıralamada en iyi puanın kalır, kullanıcı adları doğrulanmaz. Tweetler X'in kendi kutusuyla gösterilir.</p></div></section>
 </main>
 
 <main id="test" hidden>
@@ -91,26 +93,25 @@ svg{display:block;width:100%}[hidden]{display:none!important}
 .ust{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;font-size:18px}
 #sure{font-variant-numeric:tabular-nums}#sure.az{color:#c42400}
 .cubuk{height:10px;background:var(--acik);margin:10px 0 26px}.cubuk i{display:block;height:100%;background:var(--mercan);transition:width .25s}
-.soru{display:grid;grid-template-columns:1fr 1fr;gap:26px 48px;align-items:start}
-.soru h2{grid-column:1/-1;font-size:clamp(22px,3vw,30px);line-height:1.15}
-#sahne .matris{max-width:430px}
-#sahne .parca{max-width:300px;background:var(--acik);padding:12px}
-.dizi{display:flex;flex-wrap:wrap;gap:8px}.dizi b{font:800 26px/1 Archivo;border:3px solid var(--ink);padding:16px 14px;min-width:62px;text-align:center}
-.onerme{background:var(--acik);padding:20px 22px;font-size:20px}.onerme p{margin:0}.onerme p+p{margin-top:10px}
-#secenek{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
-#secenek.liste{grid-template-columns:1fr}
-#secenek button{padding:12px;background:#fff}
-#secenek.gorsel button{aspect-ratio:1}
-#secenek.liste button{justify-content:flex-start;text-align:start;padding:14px 18px}
-#secenek button:hover{background:var(--acik)}
-#secenek [aria-checked=true]{background:var(--acik);border-color:var(--mavi);box-shadow:inset 0 0 0 4px var(--mavi)}
-.alt{display:flex;gap:10px;margin-top:28px}.alt .ana{margin-left:auto}
-@media(max-width:720px){.soru{grid-template-columns:1fr;gap:18px}.cubuk{margin-bottom:18px}#sahne .matris{max-width:260px}#sahne .parca{max-width:180px}.dizi b{font-size:21px;padding:12px 8px;min-width:48px}.onerme{font-size:18px}#secenek.gorsel button{padding:8px}.alt{margin-top:18px}}
+.ust span{font-stretch:110%}
+#sahne{position:relative;min-height:46vh;max-width:550px;margin:0 auto 120px;outline-offset:6px}
+#sahne>div{width:100%}#sahne>.sakla{position:absolute;top:0;left:-9999px;visibility:hidden}
+#sahne .twitter-tweet{margin:0 auto!important}
+#durum{max-width:550px;margin:0 auto;font-weight:700}#durum:not(:empty){background:var(--acik);padding:16px 18px;margin-bottom:16px}
+.karar{position:fixed;inset:auto 0 0;background:#fff;border-top:3px solid var(--ink);padding:12px 20px calc(12px + env(safe-area-inset-bottom))}
+.karar div{max-width:550px;margin:auto;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.karar button{font-size:21px;font-weight:800;min-height:64px;padding-inline:8px}
+.karar button:not(:disabled):not(.ana):hover{background:var(--acik)}
+#geri{min-height:44px;padding:6px 14px;font-size:16px}
+.ust{align-items:center}
+@media(max-width:720px){.cubuk{margin-bottom:16px}}
 </style>
-<div class="ust"><span id="sira"></span><span id="sure" role="timer"></span></div>
+<h1 class="gizli">Komik mi, değil mi?</h1>
+<div class="ust"><button id="geri">Geri</button><span id="sira" role="status"></span><span id="sure" role="timer"></span></div>
 <div class="cubuk"><i id="ilerleme"></i></div>
-<div class="soru"><h2 id="metin" tabindex="-1"></h2><div id="sahne"></div><div id="secenek" role="radiogroup" aria-labelledby="metin"></div></div>
-<div class="alt"><button id="geri">Geri</button><button class="ana" id="ileri">Boş geç</button></div>
+<p id="durum" role="status"></p>
+<div id="sahne" tabindex="-1"></div>
+<div class="karar"><div><button class="ana" id="evet">Komik</button><button id="hayir">Komik değil</button></div></div>
 </main>
 
 <main id="sonuc" hidden>
@@ -123,7 +124,7 @@ svg{display:block;width:100%}[hidden]{display:none!important}
 #yer{margin:16px 0 0;font-size:21px;font-weight:700}#ipucu{margin:12px 0 0;font-size:15px}
 .dokum{max-width:900px;padding-block:40px}
 .dokum h2{font-size:26px;margin-bottom:18px}
-.sat{display:grid;grid-template-columns:110px 1fr 56px;gap:14px;align-items:center;margin-block:12px;font-weight:700}
+.sat{display:grid;grid-template-columns:120px 1fr 64px;gap:14px;align-items:center;margin-block:12px;font-weight:700}
 .sat div{height:22px;background:var(--acik)}.sat i{display:block;height:100%;background:var(--ink)}
 .sat span:last-child{text-align:right}
 </style>
@@ -133,20 +134,22 @@ svg{display:block;width:100%}[hidden]{display:none!important}
 <div class="paylas"><button class="ana" id="tweet">Görselle X'te paylaş</button><button id="gorsel">Görseli indir</button></div>
 <p id="ipucu" role="status"></p></div></section>
 <section class="dokum ic"><h2 id="ozet"></h2><div id="satirlar"></div>
-<p>Bu puan eğlence amaçlı bir tahmindir, resmî bir IQ ölçümü değildir.</p>
-<div class="paylas"><button id="tekrar">Yeni sorularla tekrar çöz</button><button id="anasayfa">Sıralamayı gör</button><button id="sil" hidden>Beni sıralamadan sil</button></div></section>
+<p>Bu puan eğlence içindir, gerçek bir IQ ölçümü değildir.</p>
+<div class="paylas"><button id="tekrar">Yeni tweetlerle tekrar dene</button><button id="anasayfa">Sıralamayı gör</button><button id="sil" hidden>Beni sıralamadan sil</button></div></section>
 </main>
 
-<script src="sorular.js"></script>
+<script src="kart.js"></script>
+<script src="https://platform.twitter.com/widgets.js" async></script>
 <script>
 {
-const $ = i => document.getElementById(i), SURE = 20 * 60;
+const $ = i => document.getElementById(i), SURE = 10 * 60;
 const YEREL = /^(localhost|127\.)/.test(location.hostname);
 const SITE = YEREL ? 'https://aexus2.github.io/rave/iq/' : location.origin + location.pathname.replace(/[^/]*$/, '');
-// Sıralama Cloudflare sunucusunda durur (worker.js). GitHub Pages'te sunucu yoktur, test sıralamasız çalışır.
+// Tweet listesi, puan ve sıralama Cloudflare sunucusundan gelir (worker.js).
 const SUNUCU = 'https://iq-testi.aexus.workers.dev';   // sıralama sunucusu (Cloudflare)
-const API = !location.hostname.endsWith('.github.io') ? '/api/' : SUNUCU && SUNUCU + '/api/';
-let d = null, sorular = [], saat = 0, dosya = null, liste = [], tweetMetni = '', tweetAdres = '';   // d: {ad, id, tohum, basla, cevap[], i, bitis, yer}
+const API = !location.hostname.endsWith('.github.io') ? '/api/' : SUNUCU + '/api/';
+let d = null, saat = 0, dosya = null, liste = [], tweetMetni = '', tweetAdres = '';   
+// d: {ad, id, tweet[24], cevap[24] (1 komik, 0 değil), dizi: gösterilecek tweetlerin sırası, yedek, i, basla, bitis, yer}
 
 async function api(yol, govde) {
   const r = await fetch(API + yol, { signal: AbortSignal.timeout(9000), ...(govde && { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(govde) }) });
@@ -167,54 +170,76 @@ async function siralama() {
 }
 const listeCiz = (n, ben) => $('liste').innerHTML = liste.slice(0, n).map((k, i) => `<li${k.ad === ben ? ' class="ben"' : ''}><span>${i + 1}</span><span>@${kac(k.ad)}</span><small>${dk(k.sn)}</small><strong>${+k.iq}</strong></li>`).join('');
 
-const kaydet = () => { try { localStorage.setItem('iq-testi-2', JSON.stringify(d)); } catch {} };
-const oku = () => { try { return JSON.parse(localStorage.getItem('iq-testi-2')); } catch { return null; } };
+const kaydet = () => { try { localStorage.setItem('iq-testi-3', JSON.stringify(d)); } catch {} };
+const oku = () => { try { return JSON.parse(localStorage.getItem('iq-testi-3')); } catch { return null; } };
 const goster = id => { for (const m of ['giris', 'test', 'sonuc']) $(m).hidden = m !== id; scrollTo(0, 0); };
 const kalan = () => SURE - Math.floor((Date.now() - d.basla) / 1000);
 
 async function basla(ad) {
   let k;
-  try { if (!API) throw Error(); k = await api('basla', { ad }); }
-  catch (e) { if (e.kod) throw e; k = { id: null, tohum: Math.floor(Math.random() * 2 ** 32) }; }   // sunucu yoksa test yine çözülür
-  d = { ad, ...k, basla: Date.now(), cevap: Array(20).fill(null), i: 0 };
-  sorular = sorulariUret(d.tohum); kaydet(); teste();
+  try { k = await api('basla', { ad }); }
+  catch (e) { throw e.kod ? e : Error('Sunucuya ulaşılamadı, biraz sonra tekrar dene'); }
+  const n = k.tweet.map((_, i) => i);
+  d = { ad, ...k, cevap: n.map(() => null), dizi: n.slice(0, 20), yedek: n.slice(20), i: 0, basla: Date.now() };
+  kaydet(); teste();
 }
-function teste() { goster('test'); ciz(); clearInterval(saat); saat = setInterval(tik, 500); tik(); }
+function teste() { $('sahne').replaceChildren(); kutu.clear(); goster('test'); ciz(); clearInterval(saat); saat = setInterval(tik, 500); tik(); }
 function tik() {
   const k = Math.min(SURE, kalan()); if (k <= 0) return bitir();
   $('sure').textContent = dk(k);
   $('sure').classList.toggle('az', k < 120);
 }
+// Tweetler X'in resmî kutusuyla gösterilir. Sıradaki tweet arkada önceden yüklenir.
+const kutu = new Map(); let son = 0;
+const xHazir = new Promise((ok, no) => {
+  const t = Date.now(), b = setInterval(() => { if (window.twttr?.widgets?.createTweet) { clearInterval(b); ok(twttr.widgets); } else if (Date.now() - t > 12000) { clearInterval(b); no(Error('x')); } }, 100);
+});
+xHazir.catch(() => {});
+function hazirla(k) {   // k: tweetin d.tweet içindeki yeri
+  if (k === undefined || kutu.has(k)) return;
+  const e = document.createElement('div'); e.className = 'sakla'; $('sahne').append(e);
+  const o = { e, hal: 'bekle' }; kutu.set(k, o);
+  const bitti = h => { if (o.hal !== 'bekle') return; o.hal = h; if (d.dizi[d.i] === k && !$('test').hidden) ciz(); };
+  xHazir.then(w => {
+    setTimeout(bitti, 12000, 'yok');
+    return w.createTweet(d.tweet[k], e, { conversation: 'none', dnt: true, lang: 'tr', align: 'center' }).then(x => bitti(x ? 'tamam' : 'yok'));
+  }).catch(() => bitti('engel'));
+}
 function ciz() {
-  const s = sorular[d.i];
-  $('sira').textContent = `Soru ${d.i + 1} / 20`;
-  $('ilerleme').style.width = d.i / 20 * 100 + '%';
-  $('metin').textContent = s.metin; $('sahne').innerHTML = s.sahne;
-  $('secenek').className = s.gorsel ? 'gorsel' : s.tur === 'Mantık' ? 'liste' : '';
-  $('secenek').innerHTML = s.secenek.map((o, j) => `<button role="radio" data-j="${j}" aria-checked="${d.cevap[d.i] === j}"${s.gorsel ? ` aria-label="Seçenek ${j + 1}"` : ''}>${o}</button>`).join('');
-  $('geri').disabled = !d.i; ileriYaz();
+  const k = d.dizi[d.i]; hazirla(k); const o = kutu.get(k);
+  if (o.hal === 'yok') {   // silinmiş ya da açılmayan tweetin yerine yedek gelir
+    if (d.yedek.length) d.dizi[d.i] = d.yedek.shift(); else if (d.dizi.length > 1) d.dizi.splice(d.i, 1); else o.hal = 'engel';
+    if (o.hal === 'yok') { d.cevap[k] = null; o.e.remove(); if (d.i >= d.dizi.length) return bitir(); kaydet(); return ciz(); }
+  }
+  for (const [j, x] of kutu) x.e.classList.toggle('sakla', j !== k);
+  $('durum').textContent = o.hal === 'engel' ? "X tweetleri açılmadı. Reklam engelleyicini bu sitede kapatıp sayfayı yenile." : o.hal === 'bekle' ? 'Tweet yükleniyor…' : '';
+  $('sira').textContent = `${d.i + 1} / ${d.dizi.length}`;
+  $('ilerleme').style.width = d.i / d.dizi.length * 100 + '%';
+  $('evet').disabled = $('hayir').disabled = o.hal !== 'tamam'; $('geri').disabled = !d.i;
+  if (o.hal === 'tamam') { hazirla(d.dizi[d.i + 1]); hazirla(d.dizi[d.i + 2]); }
 }
-function ileriYaz() { $('ileri').textContent = d.i === 19 ? 'Testi bitir' : d.cevap[d.i] === null ? 'Boş geç' : 'Sonraki'; }
-function sec(j) {
-  if (j >= sorular[d.i].secenek.length) return;
-  d.cevap[d.i] = j; kaydet(); ileriYaz();
-  for (const b of $('secenek').children) b.setAttribute('aria-checked', +b.dataset.j === j);
+function sec(v) {
+  if ($('evet').disabled || Date.now() - son < 300) return;   // çift dokunuş sıradaki tweete geçmesin
+  son = Date.now(); d.cevap[d.dizi[d.i]] = v;
+  if (d.i + 1 >= d.dizi.length) return bitir();
+  git(1);
 }
-function git(n) { d.i += n; if (d.i > 19) { d.i = 19; return bitir(); } kaydet(); ciz(); scrollTo(0, 0); $('metin').focus({ preventScroll: true }); }
+function git(n) { d.i += n; kaydet(); ciz(); scrollTo(0, 0); $('sahne').focus({ preventScroll: true }); }
 function bitir() { clearInterval(saat); d.bitis = Math.min(Date.now(), d.basla + SURE * 1000); kaydet(); sonuc(); }
 
 async function sonuc() {
-  const iq = iqHesapla(sorular, d.cevap), dogru = sorular.filter((s, i) => s.dogru === d.cevap[i]).length;
-  const sn = Math.round((d.bitis - d.basla) / 1000), adres = `${SITE}s/${iq}/`;
-  goster('sonuc');
-  $('baslik').textContent = `Tahmini IQ puanın ${iq}`;
-  $('ozet').textContent = `20 soruda ${dogru} doğru, süre ${dk(sn)}`;
-  $('satirlar').innerHTML = ['Mantık', 'Hesap', 'Şekiller'].map(t => {
-    const l = sorular.map((s, i) => [s, d.cevap[i]]).filter(([s]) => s.tur === t), n = l.filter(([s, c]) => s.dogru === c).length;
-    return `<div class="sat"><span>${t}</span><div><i style="width:${n / l.length * 100}%"></i></div><span>${n} / ${l.length}</span></div>`;
-  }).join('');
-  tweetMetni = `IQ testinde ${iq} aldım. Sen kaç alırsın?`; tweetAdres = adres;
-  $('ipucu').textContent = '';
+  goster('sonuc'); document.querySelector('.dokum').hidden = $('kart').hidden = document.querySelector('.sonuc .paylas').hidden = true;
+  $('baslik').textContent = d.yer ? '' : 'Puanın hesaplanıyor…'; $('yer').textContent = $('ipucu').textContent = '';
+  if (!d.yer) {
+    try { d.yer = await api('bitir', { id: d.id, cevap: d.cevap }); kaydet(); }
+    catch (e) { $('baslik').textContent = 'Puan alınamadı'; $('yer').textContent = e.kod ? e.message + '. Ana sayfadan yeniden başlayabilirsin.' : 'Bağlantı kurulamadı. Cevapların duruyor, sayfayı yenileyince tekrar denenir.'; if (e.kod) { try { localStorage.removeItem('iq-testi-3'); } catch {} } return; }
+  }
+  document.querySelector('.dokum').hidden = $('kart').hidden = document.querySelector('.sonuc .paylas').hidden = false;
+  const { iq, dogru, komik, degil } = d.yer, sn = Math.round((d.bitis - d.basla) / 1000), adres = `${SITE}s/${iq}/`;
+  $('baslik').textContent = `Mizah IQ'n ${iq}`;
+  $('ozet').textContent = `20 tweette ${dogru} kez çoğunlukla aynı fikirdesin, süre ${dk(sn)}`;
+  $('satirlar').innerHTML = [['Komikler', komik], ['Olmayanlar', degil]].map(([t, [n, l]]) => `<div class="sat"><span>${t}</span><div><i style="width:${l ? n / l * 100 : 0}%"></i></div><span>${n} / ${l}</span></div>`).join('');
+  tweetMetni = `Komik mi değil mi testinde mizah IQ'm ${iq} çıktı. Sen kaç alırsın?`; tweetAdres = adres;
   dosya = null;
   try { await Promise.all(['900 210px', '700 38px'].map(f => document.fonts.load(f.replace(' ', ' expanded ') + ' Archivo', 'IQ ğışİ 0'))); } catch {}
   const cv = document.createElement('canvas'); kartCiz(cv, iq, d.ad);
@@ -226,15 +251,10 @@ async function sonuc() {
   $('baslik').focus({ preventScroll: true });
   yerYaz();
 }
-async function yerYaz() {
-  if (!d.yer && d.id) {
-    $('yer').textContent = 'Sıralamaya ekleniyor…';
-    try { d.yer = await api('bitir', { id: d.id, cevap: d.cevap }); kaydet(); }
-    catch (e) { $('yer').textContent = e.kod === 409 ? 'Puanın sıralamaya eklendi.' : e.kod ? `Sıralamaya eklenemedi: ${e.message}.` : 'Bağlantı kurulamadı. Sıralamaya girmek için sayfayı yenile.'; return; }
-  }
+function yerYaz() {
   const y = d.yer;
-  $('yer').textContent = !API ? '' : !d.id ? 'Sunucuya ulaşılamadığı için bu puan sıralamaya girmedi.' : y.silindi ? 'Sıralamadan silindin.' : `@${d.ad}, ${y.toplam} kişi içinde ${y.sira}. sıradasın.` + (y.benim ? '' : ` En iyi puanın ${y.enIyi} geçerli.`);
-  $('sil').hidden = !y?.benim || y.silindi;
+  $('yer').textContent = y.silindi ? 'Sıralamadan silindin.' : `@${d.ad}, ${y.toplam} kişi içinde ${y.sira}. sıradasın.` + (y.benim ? '' : ` En iyi puanın ${y.enIyi} geçerli.`);
+  $('sil').hidden = !y.benim || y.silindi;
 }
 // X, web sitelerinin tweete doğrudan görsel eklemesine izin vermez. Telefonda paylaşım menüsü görseli
 // X uygulamasına verir, bilgisayarda görsel panoya kopyalanır. İkisi de olmazsa linkin kartı görseli gösterir.
@@ -270,27 +290,21 @@ $('anasayfa').onclick = () => { $('ad').value = d.ad; goster('giris'); siralama(
 $('sil').onclick = async () => {
   try { await api('sil', { id: d.id }); d.yer.silindi = true; kaydet(); yerYaz(); } catch { $('yer').textContent = 'Silinemedi, tekrar dene.'; }
 }; $('gorsel').onclick = gorselVer; $('tweet').onclick = tweetle;
-$('geri').onclick = () => git(-1); $('ileri').onclick = () => git(1);
-$('secenek').onclick = e => { const b = e.target.closest('button'); if (b) sec(+b.dataset.j); };
+$('geri').onclick = () => git(-1); $('evet').onclick = () => sec(1); $('hayir').onclick = () => sec(0);
 addEventListener('keydown', e => {
-  if ($('test').hidden || e.ctrlKey || e.metaKey || e.altKey) return;
-  if (/^[1-6]$/.test(e.key)) sec(e.key - 1);
-  const ok = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
-  if (ok && e.target.dataset?.j) { e.preventDefault(); const l = $('secenek').children; l[(+e.target.dataset.j + ok + l.length) % l.length].focus(); }
+  if ($('test').hidden || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === '1') sec(1); if (e.key === '2') sec(0);
 });
 
-$('ornek').innerHTML = sorulariUret(7).find(s => s.b === 1.1).sahne;
 const m = +new URLSearchParams(location.search).get('m');
-if (m >= 50 && m <= 150) { $('meydan').textContent = `Biri bu testte ${m} aldı. Geçebilir misin?`; $('meydan').hidden = false; }
+if (m >= 60 && m <= 140) { $('meydan').textContent = `Biri bu testte ${m} aldı. Geçebilir misin?`; $('meydan').hidden = false; }
 
 const eski = oku();                              // yarım kalan testi ya da son sonucu geri aç
-if (eski?.cevap?.length === 20 && !(m && eski.bitis)) {
-  d = eski; sorular = sorulariUret(d.tohum);
-  $('ad').value = d.ad;
+if (eski?.tweet && !(m && eski.bitis)) {
+  d = eski; $('ad').value = d.ad;
   if (d.bitis) sonuc(); else if (kalan() > 0) teste(); else bitir();
 }
-if (API) siralama();
-else { $('sbilgi').textContent = 'Sıralama yakında açılıyor. İlk 10 burada görünecek.'; $('sg').hidden = $('sn').hidden = $('anasayfa').hidden = true; $('adnot').textContent = 'Adın sonuç görselinde görünür.'; }
+siralama();
 }
 </script>
 </body></html>
