@@ -9,4 +9,4 @@
 - `worker.js`: sıralama sunucusu (Cloudflare Worker + D1). Puanı sunucu hesaplar.
 - `s/<puan>/`: X'te görselli kart çıkaran paylaşım sayfaları
 
-GitHub Pages'te test çalışır ama sıralama görünmez. Sıralama için yukarıdaki düğmeyle Cloudflare'e kur.
+Canlı: https://aexus2.github.io/rave/iq/ (sıralama sunucusu: iq-testi.aexus.workers.dev). Başka hesaba kurmak için yukarıdaki düğme.

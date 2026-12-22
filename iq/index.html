@@ -144,7 +144,7 @@ const $ = i => document.getElementById(i), SURE = 20 * 60;
 const YEREL = /^(localhost|127\.)/.test(location.hostname);
 const SITE = YEREL ? 'https://aexus2.github.io/rave/iq/' : location.origin + location.pathname.replace(/[^/]*$/, '');
 // Sıralama Cloudflare sunucusunda durur (worker.js). GitHub Pages'te sunucu yoktur, test sıralamasız çalışır.
-const SUNUCU = '';   // Cloudflare adresi, ör. https://iq-testi.ADIN.workers.dev (GitHub Pages sıralamayı buradan alır)
+const SUNUCU = 'https://iq-testi.aexus.workers.dev';   // sıralama sunucusu (Cloudflare)
 const API = !location.hostname.endsWith('.github.io') ? '/api/' : SUNUCU && SUNUCU + '/api/';
 let d = null, sorular = [], saat = 0, dosya = null, liste = [], tweetMetni = '', tweetAdres = '';   // d: {ad, id, tohum, basla, cevap[], i, bitis, yer}
 
