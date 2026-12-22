@@ -49,7 +49,7 @@ svg{display:block;width:100%}[hidden]{display:none!important}
 <section class="kapak"><div class="ic">
 <div><div id="meydan" hidden></div>
 <h1>IQ puanın kaç?</h1>
-<p>20 soru, 20 dakika, ücretsiz. Bitince puanını görür, sıralamaya girer, görseliyle X'te paylaşırsın.</p>
+<p>20 soru, 20 dakika, ücretsiz. Bitince puanını görür<span id="sg">, sıralamaya girer</span>, görseliyle X'te paylaşırsın.</p>
 <form id="form" novalidate><label for="ad">X kullanıcı adın</label>
 <div class="alan"><span aria-hidden="true">@</span><input id="ad" maxlength="60" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="adnot"></div>
 <button class="ana" id="basla">Teste başla</button>
@@ -83,7 +83,7 @@ svg{display:block;width:100%}[hidden]{display:none!important}
 <li><b>Mantık</b>4 soru. Verilen bilgilerden sonuca varırsın.</li>
 <li><b>Döndürme</b>3 soru. Parçayı zihninde çevirirsin.</li>
 </ul></section>
-<section class="not"><div class="ic"><p>Puan, eğlence amaçlı bir tahmindir. Resmî IQ sonucu yalnızca bir psikoloğun uyguladığı testle alınır. Sorular her denemede değişir, sıralamada en iyi puanın kalır. Kullanıcı adları doğrulanmaz.</p></div></section>
+<section class="not"><div class="ic"><p>Puan, eğlence amaçlı bir tahmindir. Resmî IQ sonucu yalnızca bir psikoloğun uyguladığı testle alınır. Sorular her denemede değişir, cevapların kaydedilmez. <span id="sn">Sıralamada en iyi puanın kalır, kullanıcı adları doğrulanmaz.</span></p></div></section>
 </main>
 
 <main id="test" hidden>
@@ -277,7 +277,7 @@ if (eski?.cevap?.length === 20 && !(m && eski.bitis)) {
   if (d.bitis) sonuc(); else if (kalan() > 0) teste(); else bitir();
 }
 if (API) siralama();
-else { document.querySelector('.siralama').hidden = $('anasayfa').hidden = true; $('adnot').textContent = 'Adın sonuç görselinde görünür.'; }
+else { document.querySelector('.siralama').hidden = $('sg').hidden = $('sn').hidden = $('anasayfa').hidden = true; $('adnot').textContent = 'Adın sonuç görselinde görünür.'; }
 }
 </script>
 </body></html>
