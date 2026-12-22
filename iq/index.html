@@ -211,6 +211,7 @@ function ciz() {
     if (d.yedek.length) d.dizi[d.i] = d.yedek.shift(); else if (d.dizi.length > 1) d.dizi.splice(d.i, 1); else o.hal = 'engel';
     if (o.hal === 'yok') { d.cevap[k] = null; o.e.remove(); if (d.i >= d.dizi.length) return bitir(); kaydet(); return ciz(); }
   }
+  for (const j of d.dizi.slice(0, Math.max(0, d.i - 1))) if (kutu.has(j)) { kutu.get(j).e.remove(); kutu.delete(j); }   // eski tweetler belleği doldurmasın
   for (const [j, x] of kutu) x.e.classList.toggle('sakla', j !== k);
   $('durum').textContent = o.hal === 'engel' ? "X tweetleri açılmadı. Reklam engelleyicini bu sitede kapatıp sayfayı yenile." : o.hal === 'bekle' ? 'Tweet yükleniyor…' : '';
   $('sira').textContent = `${d.i + 1} / ${d.dizi.length}`;
