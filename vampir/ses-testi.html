@@ -7,12 +7,13 @@ const say=(ok,t)=>{const e=document.createElement('li');e.textContent=(ok?'✅ '
 const wait=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(Error('zaman')),ms))]);
 const ice=async()=>{const {room}=await(await fetch(S+'/api/room',{method:'POST'})).json();const w=new WebSocket(S.replace('https','wss')+'/ws/'+room);
  try{return await wait(new Promise((ok,no)=>{w.onopen=()=>w.send(JSON.stringify({t:'join',name:'Test',avatar:0}));w.onerror=no;w.onmessage=e=>{const m=JSON.parse(e.data);if(m.t==='welcome')ok(m.iceServers);if(m.t==='error')no(Error(m.msg))}}),10000)}finally{try{w.send('{"t":"leave"}');w.close(1000)}catch{}}};
+const gathered=p=>new Promise(r=>{const f=()=>p.iceGatheringState==='complete'&&r();p.onicegatheringstatechange=f;f();setTimeout(r,8000)});
 const link=async(iceServers,iceTransportPolicy)=>{const x=new RTCPeerConnection({iceServers,iceTransportPolicy}),y=new RTCPeerConnection({iceServers,iceTransportPolicy});
- try{x.onicecandidate=e=>e.candidate&&y.addIceCandidate(e.candidate).catch(()=>{});y.onicecandidate=e=>e.candidate&&x.addIceCandidate(e.candidate).catch(()=>{});
- const c=x.createDataChannel('t');const got=new Promise(r=>{y.ondatachannel=e=>{e.channel.onmessage=m=>r(m.data)}});c.onopen=()=>c.send('selam');
- await x.setLocalDescription(await x.createOffer());await y.setRemoteDescription(x.localDescription);await y.setLocalDescription(await y.createAnswer());await x.setRemoteDescription(y.localDescription);await wait(got,15000);return true}catch{return false}finally{x.close();y.close()}};
+ try{const c=x.createDataChannel('t');const got=new Promise(r=>{y.ondatachannel=e=>{e.channel.onmessage=m=>r(m.data)}});c.onopen=()=>c.send('selam');
+ await x.setLocalDescription(await x.createOffer());await gathered(x);if(!/typ relay/.test(x.localDescription.sdp))return 'yok';
+ await y.setRemoteDescription(x.localDescription);await y.setLocalDescription(await y.createAnswer());await gathered(y);await x.setRemoteDescription(y.localDescription);await wait(got,15000);return 'tamam'}catch{return 'kopuk'}finally{x.close();y.close()}};
 b.onclick=async()=>{b.disabled=true;l.replaceChildren();b.textContent='Deneniyor...';
  try{const v=await ice();say(true,'Oyun sunucusuna bağlandı');const t=JSON.stringify(v).includes('"turn');say(t,t?'Ses aktarma açık':'Ses aktarma bugün kapalı (günlük sınır dolmuş olabilir)');
- if(t){const r=await link(v,'relay');say(r,r?'Ses, aktarma sunucusundan geçiyor. Bu cihazda ses çalışmalı.':'Aktarma sunucusuna ulaşılamadı. Başka bir ağ dene.')}}
+ if(t){const r=await link(v,'relay');say(r==='tamam',r==='tamam'?'Ses, aktarma sunucusundan geçiyor. Bu cihazda ses çalışmalı.':r==='yok'?'Bu ağdan aktarma sunucusuna ulaşılamadı. Başka bir ağ dene.':'Aktarma sunucusuna ulaşıldı ama bağlantı tamamlanamadı. Yeniden dene.')}}
  catch(e){say(false,'Oyun sunucusuna bağlanılamadı')}b.disabled=false;b.textContent='Yeniden dene'};
 </script></body></html>
