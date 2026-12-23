@@ -47,6 +47,13 @@ export class Room extends DurableObject {
     if (env.TEST_SPEED) console.log("load", this.s?.room);
   }
 
+  // Daily counter, used only on the "_turn" instance (not a valid room code).
+  take(max) {
+    const kv = this.ctx.storage.kv, d = Math.floor(Date.now() / 864e5), c = kv.get("turn"), n = c?.d === d ? c.n : 0;
+    if (n >= max) return false;
+    kv.put("turn", { d, n: n + 1 });
+    return true;
+  }
   create(room) {
     if (this.s) return false;
     this.s = createState(room, Date.now(), Math.max(1, +this.env.TEST_SPEED || 1));
@@ -117,12 +124,15 @@ export class Room extends DurableObject {
   async ice() {
     const { TURN_KEY_ID: k, TURN_KEY_TOKEN: t } = this.env;
     if (!k || !t) return STUN;
+    // Paid-tier guard: after TURN_DAILY joins in a UTC day, players get STUN only.
+    try { if (!(await this.env.ROOMS.getByName("_turn").take(+this.env.TURN_DAILY || 300))) return STUN; } catch { return STUN; }
     if (this.turn && Date.now() - this.turn.at < 18e5) return this.turn.v;
     try {
       const r = await fetch(`https://rtc.live.cloudflare.com/v1/turn/keys/${k}/credentials/generate-ice-servers`, {
         method: "POST", headers: { Authorization: `Bearer ${t}`, "Content-Type": "application/json" },
         body: '{"ttl":14400}', signal: AbortSignal.timeout(3000),
       });
+      if (!r.ok) return STUN;
       const v = [].concat((await r.json()).iceServers)
         .map(x => ({ ...x, urls: [].concat(x.urls).filter(u => !/:53(\?|$)/.test(u)) })); // browsers block port 53
       this.turn = { at: Date.now(), v };
