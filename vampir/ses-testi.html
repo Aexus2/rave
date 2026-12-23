@@ -1,6 +1,6 @@
-<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Ses bağlantısı testi</title>
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Bağlantı testi</title>
 <style>body{margin:0;min-height:100vh;background:#0b1836;color:#f3ead7;font:18px/1.5 system-ui,sans-serif;display:grid;place-items:center}main{width:min(92vw,420px)}h1{font-size:26px;margin:0 0 6px}li{margin:10px 0}ul{padding:0;list-style:none}button,a{display:inline-block;background:#ff9442;color:#20120a;border:0;padding:12px 20px;font:700 17px system-ui;text-decoration:none;border-radius:6px;margin-right:8px}</style></head>
-<body><main><h1>Ses bağlantısı testi</h1><p>Mikrofonun kullanılmaz. Bu cihazda sesin oyuna ulaşıp ulaşamayacağına bakılır.</p><ul id="l" aria-live="polite"></ul><button id="b">Testi başlat</button><a href="./">Oyuna dön</a></main>
+<body><main><h1>Bağlantı testi</h1><p>Mikrofonun kullanılmaz. Bu cihazın oyun sunucusuna ve ses aktarmaya ulaşıp ulaşamadığına bakılır.</p><ul id="l" aria-live="polite"></ul><button id="b">Testi başlat</button><a href="./">Oyuna dön</a></main>
 <script type="module">
 const S='https://vampir-koylu.aexus.workers.dev',l=document.getElementById('l'),b=document.getElementById('b');
 const say=(ok,t)=>{const e=document.createElement('li');e.textContent=(ok?'✅ ':'❌ ')+t;l.append(e)};
@@ -13,7 +13,10 @@ const link=async(iceServers,iceTransportPolicy)=>{const x=new RTCPeerConnection(
  try{const c=x.createDataChannel('t');const got=new Promise(r=>{y.ondatachannel=e=>{e.channel.onmessage=m=>r(m.data)}});c.onopen=()=>c.send('selam');
  await x.setLocalDescription(await x.createOffer());await gathered(x);if(!/typ relay/.test(x.localDescription.sdp))return 'yok';
  await y.setRemoteDescription(x.localDescription);await y.setLocalDescription(await y.createAnswer());await gathered(y);await x.setRemoteDescription(y.localDescription);await wait(got,15000);return 'tamam'}catch{return 'kopuk'}finally{x.close();y.close()}};
+const ulas=async u=>{const c=new AbortController(),k=setTimeout(()=>c.abort(),9000);try{await fetch(u,{mode:'no-cors',cache:'no-store',signal:c.signal});return true}catch{return false}finally{clearTimeout(k)}};
 b.onclick=async()=>{b.disabled=true;l.replaceChildren();b.textContent='Deneniyor...';
+ const A=[['Şimdiki sunucu adresi (workers.dev)',S+'/api/health'],['Cloudflare genel',"https://www.cloudflare.com/favicon.ico"],['Yedek sunucu adresi (onrender.com)','https://vampir-koylu.onrender.com/']];
+ const R=await Promise.all(A.map(a=>ulas(a[1])));A.forEach((a,i)=>say(R[i],a[0]+(R[i]?': ulaşılıyor':': ulaşılamıyor')));
  try{const v=await ice();say(true,'Oyun sunucusuna bağlandı');const t=JSON.stringify(v).includes('"turn');say(t,t?'Ses aktarma açık':'Ses aktarma bugün kapalı (günlük sınır dolmuş olabilir)');
  if(t){const r=await link(v,'relay');say(r==='tamam',r==='tamam'?'Ses, aktarma sunucusundan geçiyor. Bu cihazda ses çalışmalı.':r==='yok'?'Bu ağdan aktarma sunucusuna ulaşılamadı. Başka bir ağ dene.':'Aktarma sunucusuna ulaşıldı ama bağlantı tamamlanamadı. Yeniden dene.');if(r!=='tamam'){const p=document.createElement('li');p.style.cssText='font:13px/1.5 ui-monospace,monospace;overflow-wrap:anywhere;opacity:.85';const s=v.find(q=>q.username)||{};p.textContent='Ayrıntı: '+r+' | adres '+[].concat(...v.map(q=>q.urls)).length+' | kullanıcı '+(s.username||'').length+' şifre '+(s.credential||'').length+' | aday '+(cands.join(',')||'yok')+' | '+([...new Set(errs)].join(' ; ')||'hata kodu yok');l.append(p)}}}
  catch(e){say(false,'Oyun sunucusuna bağlanılamadı')}b.disabled=false;b.textContent='Yeniden dene'};
