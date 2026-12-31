@@ -27,6 +27,7 @@
   .tabs{display:flex;gap:6px;margin:0 0 16px;background:var(--line);padding:4px;border-radius:12px}
   .tabs button{flex:1;background:transparent;color:var(--muted);padding:10px;font-size:15px}
   .tabs button[aria-selected=true]{background:var(--card);color:var(--text)}
+  select{width:100%;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);font:inherit}
   textarea{width:100%;min-height:150px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);font:14px/1.5 ui-monospace,Menlo,monospace;resize:vertical}
   textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
   .hint{font-size:13px;color:var(--muted);margin:0}
@@ -44,10 +45,11 @@
 <main>
   <h1>Reel İndirici</h1>
   <input id="key" type="password" placeholder="Erişim anahtarı" autocomplete="current-password" style="margin-bottom:12px" hidden>
-  <p class="sub">Instagram reel ya da video linkini yapıştır.</p>
+  <p class="sub">Instagram reel, video linki ya da kullanıcı adı.</p>
   <div class="tabs" role="tablist">
     <button type="button" role="tab" id="t1" aria-selected="true">Tek video</button>
     <button type="button" role="tab" id="t2" aria-selected="false">Toplu indir</button>
+    <button type="button" role="tab" id="t3" aria-selected="false">Profil</button>
   </div>
   <form id="f">
     <input id="url" type="url" required placeholder="https://www.instagram.com/reel/..." autocomplete="off">
@@ -64,6 +66,15 @@
   </div>
 
   <section id="bulk" hidden>
+    <form id="pf" hidden>
+      <input id="uname" type="text" placeholder="Kullanıcı adı ya da profil linki" autocomplete="off" autocapitalize="none" spellcheck="false">
+      <select id="limit" aria-label="Kaç video">
+        <option value="6">Son 6 video</option>
+        <option value="12" selected>Son 12 video</option>
+        <option value="25">Son 25 video</option>
+      </select>
+      <button id="pgo" type="submit">Profildeki videoları indir (ZIP)</button>
+    </form>
     <form id="bf">
       <textarea id="urls" placeholder="Her satıra bir link (en fazla 25)&#10;https://www.instagram.com/reel/...&#10;https://www.instagram.com/p/..."></textarea>
       <button id="bgo" type="submit">Hepsini indir (ZIP)</button>
@@ -123,10 +134,11 @@ $("f").addEventListener("submit", async e => {
 
 // --- sekmeler
 function tab(n){
-  $("t1").setAttribute("aria-selected", n===1); $("t2").setAttribute("aria-selected", n===2);
-  $("f").hidden = n!==1; $("res").hidden = true; $("err").hidden = true; $("bulk").hidden = n!==2;
+  [1,2,3].forEach(i => $("t"+i).setAttribute("aria-selected", n===i));
+  $("f").hidden = n!==1; $("res").hidden = true; $("err").hidden = true;
+  $("bulk").hidden = n===1; $("bf").hidden = n!==2; $("pf").hidden = n!==3;
 }
-$("t1").onclick = () => tab(1); $("t2").onclick = () => tab(2);
+$("t1").onclick = () => tab(1); $("t2").onclick = () => tab(2); $("t3").onclick = () => tab(3);
 if (!key) $("key").hidden = false;
 
 // --- toplu
@@ -148,15 +160,31 @@ $("bf").addEventListener("submit", async e => {
   } catch (er) { $("berr").textContent = er.message; $("berr").hidden = false; $("bgo").disabled = false; }
 });
 
+$("pf").addEventListener("submit", async e => {
+  e.preventDefault(); saveKey();
+  $("berr").hidden = true; $("pgo").disabled = true;
+  try {
+    const r = await fetch("/api/profile", { method: "POST", headers: { "Content-Type": "application/json", ...hdr() }, body: JSON.stringify({ username: $("uname").value, limit: +$("limit").value }) });
+    if (r.status === 401) { $("key").hidden = false; throw new Error("Erişim anahtarını gir."); }
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || "Hata");
+    history.replaceState(null, "", "?job=" + j.id);
+    watch(j.id);
+  } catch (er) { $("berr").textContent = er.message; $("berr").hidden = false; $("pgo").disabled = false; }
+});
+
 function watch(id){
-  $("job").hidden = false; clearInterval(timer);
+  $("job").hidden = false; $("zip").hidden = true; $("share").hidden = true; clearInterval(timer);
   const tick = async () => {
     const r = await fetch("/api/bulk/" + id, { headers: hdr() });
     if (r.status === 401) { $("key").hidden = false; clearInterval(timer); $("jstat").textContent = "Yukarıya erişim anahtarını gir."; return; }
     const j = await r.json();
-    if (!r.ok) { clearInterval(timer); $("jstat").textContent = j.error; $("bgo").disabled = false; return; }
+    if (!r.ok) { clearInterval(timer); $("jstat").textContent = j.error; $("bgo").disabled = false; $("pgo").disabled = false; return; }
     const ok = j.items.filter(i => i.status === "tamam").length;
-    $("jstat").textContent = j.done ? `Bitti: ${ok}/${j.items.length} video hazır` : `İndiriliyor… ${ok}/${j.items.length}`;
+    const who = j.profile ? "@" + j.profile + " · " : "";
+    if (j.error) $("jstat").textContent = who + j.error;
+    else if (!j.items.length && !j.done) $("jstat").textContent = who + "Profil taranıyor…";
+    else $("jstat").textContent = who + (j.done ? `Bitti: ${ok}/${j.items.length} video hazır` : `İndiriliyor… ${ok}/${j.items.length}`);
     $("items").innerHTML = "";
     for (const i of j.items) {
       const li = document.createElement("li");
@@ -165,7 +193,7 @@ function watch(id){
       li.append(u, st); $("items").append(li);
     }
     if (j.done) {
-      clearInterval(timer); $("bgo").disabled = false; $("share").hidden = false;
+      clearInterval(timer); $("bgo").disabled = false; $("pgo").disabled = false; $("share").hidden = j.error ? true : false;
       if (j.has_zip) { const q = new URLSearchParams(); if (key) q.set("key", key); $("zip").href = `/api/bulk/${id}/zip?` + q; $("zip").hidden = false; }
     }
   };
